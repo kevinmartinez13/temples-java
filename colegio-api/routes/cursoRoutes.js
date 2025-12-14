@@ -7,3 +7,4 @@ router.get('/', cursoController.listarCursos);
 router.delete('/:id', cursoController.eliminarCurso);
 
 module.exports = router;
+

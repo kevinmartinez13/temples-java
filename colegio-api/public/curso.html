@@ -9,13 +9,30 @@
   <form id="formCurso">
     <input type="text" name="nombre" placeholder="Nombre del curso" required>
     <input type="text" name="descripcion" placeholder="Descripción">
-    <input type="text" name="profesor" placeholder="ID Profesor">
+    
+    <select name="profesor" id="profesorSelect" required>
+      <option value="">Selecciona un profesor</option>
+    </select>
+
     <button type="submit">Agregar</button>
   </form>
 
   <ul id="listaCursos"></ul>
 
   <script>
+    async function cargarProfesores() {
+      const res = await fetch('/api/profesores');
+      const data = await res.json();
+      const select = document.getElementById('profesorSelect');
+      select.innerHTML = '<option value="">Selecciona un profesor</option>';
+      data.forEach(p => {
+        const option = document.createElement('option');
+        option.value = p._id;
+        option.textContent = `${p.nombre} ${p.apellido}`;
+        select.appendChild(option);
+      });
+    }
+
     async function cargarCursos() {
       const res = await fetch('/api/cursos');
       const data = await res.json();
@@ -23,13 +40,15 @@
       lista.innerHTML = '';
       data.forEach(c => {
         const li = document.createElement('li');
-        li.textContent = `${c.nombre} (${c.descripcion || 'Sin descripción'}) - Profesor: ${c.profesor ? c.profesor.nombre + ' ' + c.profesor.apellido : 'N/A'} `;
+        li.textContent = `${c.nombre} (${c.descripcion || 'Sin descripción'}) - Profesor: ${c.profesor ? c.profesor.nombre + ' ' + c.profesor.apellido : 'N/A'}`;
+        
         const btn = document.createElement('button');
         btn.textContent = 'Eliminar';
         btn.onclick = async () => {
           await fetch(`/api/cursos/${c._id}`, { method: 'DELETE' });
           cargarCursos();
         };
+
         li.appendChild(btn);
         lista.appendChild(li);
       });
@@ -38,6 +57,7 @@
     document.getElementById('formCurso').onsubmit = async (e) => {
       e.preventDefault();
       const form = e.target;
+
       await fetch('/api/cursos', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -47,11 +67,15 @@
           profesor: form.profesor.value
         })
       });
+
       form.reset();
       cargarCursos();
     };
 
+    // Inicializar
+    cargarProfesores();
     cargarCursos();
   </script>
 </body>
 </html>
+

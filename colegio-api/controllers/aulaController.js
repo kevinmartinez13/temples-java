@@ -14,7 +14,7 @@ exports.crearAula = async (req, res) => {
 // Listar aulas
 exports.listarAulas = async (req, res) => {
   try {
-    const aulas = await Aula.find().populate('edificio').populate('clases');
+    const aulas = await Aula.find().populate('edificio', 'nombre');
     res.json(aulas);
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -30,3 +30,4 @@ exports.eliminarAula = async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 };
+

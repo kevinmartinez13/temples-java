@@ -7,15 +7,46 @@
 <body>
   <h1>Matrículas</h1>
   <form id="formMatricula">
-    <input type="text" name="estudiante" placeholder="ID Estudiante" required>
-    <input type="text" name="curso" placeholder="ID Curso" required>
-    <input type="text" name="semestre" placeholder="ID Semestre">
+    <select name="estudiante" id="estudianteSelect" required>
+      <option value="">Selecciona un estudiante</option>
+    </select>
+
+    <select name="curso" id="cursoSelect" required>
+      <option value="">Selecciona un curso</option>
+    </select>
+
     <button type="submit">Agregar</button>
   </form>
 
   <ul id="listaMatriculas"></ul>
 
   <script>
+    async function cargarEstudiantes() {
+      const res = await fetch('/api/estudiantes');
+      const data = await res.json();
+      const select = document.getElementById('estudianteSelect');
+      select.innerHTML = '<option value="">Selecciona un estudiante</option>';
+      data.forEach(e => {
+        const option = document.createElement('option');
+        option.value = e._id;
+        option.textContent = `${e.nombre} ${e.apellido}`;
+        select.appendChild(option);
+      });
+    }
+
+    async function cargarCursos() {
+      const res = await fetch('/api/cursos');
+      const data = await res.json();
+      const select = document.getElementById('cursoSelect');
+      select.innerHTML = '<option value="">Selecciona un curso</option>';
+      data.forEach(c => {
+        const option = document.createElement('option');
+        option.value = c._id;
+        option.textContent = c.nombre;
+        select.appendChild(option);
+      });
+    }
+
     async function cargarMatriculas() {
       const res = await fetch('/api/matriculas');
       const data = await res.json();
@@ -23,13 +54,15 @@
       lista.innerHTML = '';
       data.forEach(m => {
         const li = document.createElement('li');
-        li.textContent = `Estudiante: ${m.estudiante ? m.estudiante.nombre : 'N/A'} - Curso: ${m.curso ? m.curso.nombre : 'N/A'} - Semestre: ${m.semestre ? m.semestre.nombre : 'N/A'}`;
+        li.textContent = `Estudiante: ${m.estudiante ? m.estudiante.nombre + ' ' + m.estudiante.apellido : 'N/A'} - Curso: ${m.curso ? m.curso.nombre : 'N/A'} - Fecha: ${new Date(m.fecha).toLocaleDateString()}`;
+
         const btn = document.createElement('button');
         btn.textContent = 'Eliminar';
         btn.onclick = async () => {
           await fetch(`/api/matriculas/${m._id}`, { method: 'DELETE' });
           cargarMatriculas();
         };
+
         li.appendChild(btn);
         lista.appendChild(li);
       });
@@ -38,20 +71,25 @@
     document.getElementById('formMatricula').onsubmit = async (e) => {
       e.preventDefault();
       const form = e.target;
+
       await fetch('/api/matriculas', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           estudiante: form.estudiante.value,
-          curso: form.curso.value,
-          semestre: form.semestre.value
+          curso: form.curso.value
         })
       });
+
       form.reset();
       cargarMatriculas();
     };
 
+    // Inicializar selects y lista
+    cargarEstudiantes();
+    cargarCursos();
     cargarMatriculas();
   </script>
 </body>
 </html>
+

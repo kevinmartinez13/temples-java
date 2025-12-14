@@ -9,13 +9,30 @@
   <form id="formAula">
     <input type="text" name="nombre" placeholder="Nombre del aula" required>
     <input type="number" name="capacidad" placeholder="Capacidad">
-    <input type="text" name="edificio" placeholder="ID Edificio">
+    
+    <select name="edificio" id="edificioSelect" required>
+      <option value="">Selecciona un edificio</option>
+    </select>
+
     <button type="submit">Agregar</button>
   </form>
 
   <ul id="listaAulas"></ul>
 
   <script>
+    async function cargarEdificios() {
+      const res = await fetch('/api/edificios');
+      const data = await res.json();
+      const select = document.getElementById('edificioSelect');
+      select.innerHTML = '<option value="">Selecciona un edificio</option>';
+      data.forEach(e => {
+        const option = document.createElement('option');
+        option.value = e._id;
+        option.textContent = e.nombre;
+        select.appendChild(option);
+      });
+    }
+
     async function cargarAulas() {
       const res = await fetch('/api/aulas');
       const data = await res.json();
@@ -23,13 +40,15 @@
       lista.innerHTML = '';
       data.forEach(a => {
         const li = document.createElement('li');
-        li.textContent = `${a.nombre} - Capacidad: ${a.capacidad || 'N/A'} - Edificio: ${a.edificio ? a.edificio.nombre : 'N/A'}`;
+        li.textContent = `${a.nombre} (${a.capacidad || 'Sin capacidad definida'}) - Edificio: ${a.edificio ? a.edificio.nombre : 'N/A'}`;
+        
         const btn = document.createElement('button');
         btn.textContent = 'Eliminar';
         btn.onclick = async () => {
           await fetch(`/api/aulas/${a._id}`, { method: 'DELETE' });
           cargarAulas();
         };
+
         li.appendChild(btn);
         lista.appendChild(li);
       });
@@ -38,6 +57,7 @@
     document.getElementById('formAula').onsubmit = async (e) => {
       e.preventDefault();
       const form = e.target;
+
       await fetch('/api/aulas', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -47,11 +67,15 @@
           edificio: form.edificio.value
         })
       });
+
       form.reset();
       cargarAulas();
     };
 
+    // Inicializar
+    cargarEdificios();
     cargarAulas();
   </script>
 </body>
 </html>
+

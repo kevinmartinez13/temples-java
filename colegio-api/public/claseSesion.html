@@ -7,15 +7,52 @@
 <body>
   <h1>Clases</h1>
   <form id="formClase">
+    <input type="text" name="nombre" placeholder="Nombre de la clase" required>
+    
+    <select name="curso" id="cursoSelect" required>
+      <option value="">Selecciona un curso</option>
+    </select>
+
+    <select name="aula" id="aulaSelect" required>
+      <option value="">Selecciona un aula</option>
+    </select>
+
     <input type="date" name="fecha" required>
-    <input type="text" name="curso" placeholder="ID Curso" required>
-    <input type="text" name="aula" placeholder="ID Aula">
+    <input type="time" name="horaInicio">
+    <input type="time" name="horaFin">
+
     <button type="submit">Agregar</button>
   </form>
 
   <ul id="listaClases"></ul>
 
   <script>
+    async function cargarCursos() {
+      const res = await fetch('/api/cursos');
+      const data = await res.json();
+      const select = document.getElementById('cursoSelect');
+      select.innerHTML = '<option value="">Selecciona un curso</option>';
+      data.forEach(c => {
+        const option = document.createElement('option');
+        option.value = c._id;
+        option.textContent = c.nombre;
+        select.appendChild(option);
+      });
+    }
+
+    async function cargarAulas() {
+      const res = await fetch('/api/aulas');
+      const data = await res.json();
+      const select = document.getElementById('aulaSelect');
+      select.innerHTML = '<option value="">Selecciona un aula</option>';
+      data.forEach(a => {
+        const option = document.createElement('option');
+        option.value = a._id;
+        option.textContent = a.nombre;
+        select.appendChild(option);
+      });
+    }
+
     async function cargarClases() {
       const res = await fetch('/api/clases');
       const data = await res.json();
@@ -23,13 +60,15 @@
       lista.innerHTML = '';
       data.forEach(c => {
         const li = document.createElement('li');
-        li.textContent = `Fecha: ${new Date(c.fecha).toLocaleDateString()} - Curso: ${c.curso ? c.curso.nombre : 'N/A'} - Aula: ${c.aula ? c.aula.nombre : 'N/A'}`;
+        li.textContent = `${c.nombre} - Curso: ${c.curso ? c.curso.nombre : 'N/A'} - Aula: ${c.aula ? c.aula.nombre : 'N/A'} - Fecha: ${c.fecha.split('T')[0]}`;
+        
         const btn = document.createElement('button');
         btn.textContent = 'Eliminar';
         btn.onclick = async () => {
           await fetch(`/api/clases/${c._id}`, { method: 'DELETE' });
           cargarClases();
         };
+
         li.appendChild(btn);
         lista.appendChild(li);
       });
@@ -38,20 +77,30 @@
     document.getElementById('formClase').onsubmit = async (e) => {
       e.preventDefault();
       const form = e.target;
+
       await fetch('/api/clases', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          fecha: form.fecha.value,
+          nombre: form.nombre.value,
           curso: form.curso.value,
-          aula: form.aula.value
+          aula: form.aula.value,
+          fecha: form.fecha.value,
+          horaInicio: form.horaInicio.value,
+          horaFin: form.horaFin.value
         })
       });
+
       form.reset();
       cargarClases();
     };
 
+    // Inicializar selects y lista
+    cargarCursos();
+    cargarAulas();
     cargarClases();
   </script>
 </body>
 </html>
+
+

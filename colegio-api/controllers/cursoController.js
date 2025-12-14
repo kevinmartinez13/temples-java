@@ -14,7 +14,7 @@ exports.crearCurso = async (req, res) => {
 // Listar cursos
 exports.listarCursos = async (req, res) => {
   try {
-    const cursos = await Curso.find().populate('profesor').populate('clases');
+    const cursos = await Curso.find().populate('profesor', 'nombre apellido').populate('clases');
     res.json(cursos);
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -30,3 +30,4 @@ exports.eliminarCurso = async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 };
+
