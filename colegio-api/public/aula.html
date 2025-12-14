@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Aulas</title>
+</head>
+<body>
+  <h1>Aulas</h1>
+  <form id="formAula">
+    <input type="text" name="nombre" placeholder="Nombre del aula" required>
+    <input type="number" name="capacidad" placeholder="Capacidad">
+    <input type="text" name="edificio" placeholder="ID Edificio">
+    <button type="submit">Agregar</button>
+  </form>
+
+  <ul id="listaAulas"></ul>
+
+  <script>
+    async function cargarAulas() {
+      const res = await fetch('/api/aulas');
+      const data = await res.json();
+      const lista = document.getElementById('listaAulas');
+      lista.innerHTML = '';
+      data.forEach(a => {
+        const li = document.createElement('li');
+        li.textContent = `${a.nombre} - Capacidad: ${a.capacidad || 'N/A'} - Edificio: ${a.edificio ? a.edificio.nombre : 'N/A'}`;
+        const btn = document.createElement('button');
+        btn.textContent = 'Eliminar';
+        btn.onclick = async () => {
+          await fetch(`/api/aulas/${a._id}`, { method: 'DELETE' });
+          cargarAulas();
+        };
+        li.appendChild(btn);
+        lista.appendChild(li);
+      });
+    }
+
+    document.getElementById('formAula').onsubmit = async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      await fetch('/api/aulas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nombre: form.nombre.value,
+          capacidad: form.capacidad.value,
+          edificio: form.edificio.value
+        })
+      });
+      form.reset();
+      cargarAulas();
+    };
+
+    cargarAulas();
+  </script>
+</body>
+</html>

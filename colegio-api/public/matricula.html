@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Matrículas</title>
+</head>
+<body>
+  <h1>Matrículas</h1>
+  <form id="formMatricula">
+    <input type="text" name="estudiante" placeholder="ID Estudiante" required>
+    <input type="text" name="curso" placeholder="ID Curso" required>
+    <input type="text" name="semestre" placeholder="ID Semestre">
+    <button type="submit">Agregar</button>
+  </form>
+
+  <ul id="listaMatriculas"></ul>
+
+  <script>
+    async function cargarMatriculas() {
+      const res = await fetch('/api/matriculas');
+      const data = await res.json();
+      const lista = document.getElementById('listaMatriculas');
+      lista.innerHTML = '';
+      data.forEach(m => {
+        const li = document.createElement('li');
+        li.textContent = `Estudiante: ${m.estudiante ? m.estudiante.nombre : 'N/A'} - Curso: ${m.curso ? m.curso.nombre : 'N/A'} - Semestre: ${m.semestre ? m.semestre.nombre : 'N/A'}`;
+        const btn = document.createElement('button');
+        btn.textContent = 'Eliminar';
+        btn.onclick = async () => {
+          await fetch(`/api/matriculas/${m._id}`, { method: 'DELETE' });
+          cargarMatriculas();
+        };
+        li.appendChild(btn);
+        lista.appendChild(li);
+      });
+    }
+
+    document.getElementById('formMatricula').onsubmit = async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      await fetch('/api/matriculas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          estudiante: form.estudiante.value,
+          curso: form.curso.value,
+          semestre: form.semestre.value
+        })
+      });
+      form.reset();
+      cargarMatriculas();
+    };
+
+    cargarMatriculas();
+  </script>
+</body>
+</html>

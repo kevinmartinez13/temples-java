@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Calificaciones</title>
+</head>
+<body>
+  <h1>Calificaciones</h1>
+  <form id="formCalificacion">
+    <input type="text" name="estudiante" placeholder="ID Estudiante" required>
+    <input type="text" name="claseSesion" placeholder="ID ClaseSesion" required>
+    <input type="number" name="nota" placeholder="Nota" min="0" max="100" required>
+    <button type="submit">Agregar</button>
+  </form>
+
+  <ul id="listaCalificaciones"></ul>
+
+  <script>
+    async function cargarCalificaciones() {
+      const res = await fetch('/api/calificaciones');
+      const data = await res.json();
+      const lista = document.getElementById('listaCalificaciones');
+      lista.innerHTML = '';
+      data.forEach(c => {
+        const li = document.createElement('li');
+        li.textContent = `Estudiante: ${c.estudiante ? c.estudiante.nombre + ' ' + c.estudiante.apellido : 'N/A'} - Clase: ${c.claseSesion ? new Date(c.claseSesion.fecha).toLocaleDateString() : 'N/A'} - Nota: ${c.nota}`;
+        const btn = document.createElement('button');
+        btn.textContent = 'Eliminar';
+        btn.onclick = async () => {
+          await fetch(`/api/calificaciones/${c._id}`, { method: 'DELETE' });
+          cargarCalificaciones();
+        };
+        li.appendChild(btn);
+        lista.appendChild(li);
+      });
+    }
+
+    document.getElementById('formCalificacion').onsubmit = async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      await fetch('/api/calificaciones', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          estudiante: form.estudiante.value,
+          claseSesion: form.claseSesion.value,
+          nota: form.nota.value
+        })
+      });
+      form.reset();
+      cargarCalificaciones();
+    };
+
+    cargarCalificaciones();
+  </script>
+</body>
+</html>

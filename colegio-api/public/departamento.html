@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Departamentos</title>
+</head>
+<body>
+  <h1>Departamentos</h1>
+  <form id="formDepartamento">
+    <input type="text" name="nombre" placeholder="Nombre del departamento" required>
+    <input type="text" name="descripcion" placeholder="Descripción">
+    <button type="submit">Agregar</button>
+  </form>
+
+  <ul id="listaDepartamentos"></ul>
+
+  <script>
+    async function cargarDepartamentos() {
+      const res = await fetch('/api/departamentos');
+      const data = await res.json();
+      const lista = document.getElementById('listaDepartamentos');
+      lista.innerHTML = '';
+      data.forEach(d => {
+        const li = document.createElement('li');
+        li.textContent = `${d.nombre} - ${d.descripcion || 'Sin descripción'}`;
+        const btn = document.createElement('button');
+        btn.textContent = 'Eliminar';
+        btn.onclick = async () => {
+          await fetch(`/api/departamentos/${d._id}`, { method: 'DELETE' });
+          cargarDepartamentos();
+        };
+        li.appendChild(btn);
+        lista.appendChild(li);
+      });
+    }
+
+    document.getElementById('formDepartamento').onsubmit = async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      await fetch('/api/departamentos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nombre: form.nombre.value,
+          descripcion: form.descripcion.value
+        })
+      });
+      form.reset();
+      cargarDepartamentos();
+    };
+
+    cargarDepartamentos();
+  </script>
+</body>
+</html>

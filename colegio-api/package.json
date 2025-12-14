@@ -1,0 +1,29 @@
+{
+  "name": "colegio-api",
+  "version": "1.0.0",
+  "description": "API REST para gestión escolar con Node.js, Express y MongoDB",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js"
+  },
+  "keywords": [
+    "API",
+    "REST",
+    "Node.js",
+    "Express",
+    "MongoDB",
+    "Gestión escolar"
+  ],
+  "author": "Antronix",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "express": "^4.18.2",
+    "mongoose": "^7.6.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.11"
+  }
+}
+
